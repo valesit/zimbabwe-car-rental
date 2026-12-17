@@ -31,7 +31,7 @@ export default async function BookingDetailPage({
   const { data: booking, error } = await supabase
     .from('bookings')
     .select(`
-      id, start_date, end_date, status, total_amount_usd,
+      id, start_date, end_date, status, total_amount_usd, payment_status,
       include_pickup_dropoff, pickup_dropoff_fee_usd, refundable_deposit_charged_usd,
       car_id, renter_id,
       cars (id, make, model, year, location_city, location_detail, owner_id, image_urls, car_type)
@@ -60,6 +60,7 @@ export default async function BookingDetailPage({
     car_type?: string;
   };
   const canReview = booking.status === 'completed' && !existingReview;
+  const isPaid = booking.payment_status === 'paid';
   const heroImage = carListingImageUrl({ image_urls: car.image_urls, car_type: car.car_type ?? 'other' });
 
   return (
@@ -75,6 +76,15 @@ export default async function BookingDetailPage({
             {car.make} {car.model}
           </h1>
           <p className="mt-2 text-slate-500">Booking #{String(booking.id).slice(0, 8).toUpperCase()}</p>
+          <p className="mt-3 max-w-lg text-sm leading-6 text-[#52635a]">
+            {booking.status === 'pending'
+              ? 'Awaiting booking confirmation. Your trip details are saved below.'
+              : booking.status === 'confirmed'
+                ? 'Your booking is confirmed. Review the collection details before your trip.'
+                : booking.status === 'cancelled'
+                  ? 'This booking has been cancelled. Contact support with any questions.'
+                  : 'Your trip details and payment summary.'}
+          </p>
         </div>
         <span className={`inline-flex self-start rounded-full px-3 py-1.5 text-xs font-semibold capitalize ring-1 sm:self-auto ${statusBadge(booking.status)}`}>
           {booking.status}
@@ -139,17 +149,21 @@ export default async function BookingDetailPage({
               </div>
             ) : null}
             <div className="flex items-baseline justify-between gap-4 pt-1">
-              <span className="font-semibold text-slate-900">Total paid</span>
+              <span className="font-semibold text-slate-900">{isPaid ? 'Total paid' : 'Booking total'}</span>
               <span className="font-display text-3xl font-medium text-emerald-900">
                 {formatDailyRateUsd(Number(booking.total_amount_usd))}
               </span>
             </div>
           </div>
 
-          <div className="mt-7 rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-950">
-            <p className="font-semibold">Need help with this trip?</p>
-            <p className="mt-1 leading-6 text-emerald-900/75">Our support team can help with booking or pick-up questions.</p>
-            <Link href="/support" className="mt-3 inline-flex font-semibold hover:underline">Contact support →</Link>
+          <div className="mt-7 border-t border-[#e5ebe6] pt-6 text-sm">
+            <p className="font-semibold text-[#173d2e]">Payment status: {isPaid ? 'Paid' : 'Not marked paid'}</p>
+            <p className="mt-3 leading-6 text-[#52635a]">
+              Need collection instructions or help with this booking? Our team can assist.
+            </p>
+            <Link href="/support" className="mt-2 inline-flex min-h-11 items-center font-semibold text-emerald-800 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
+              Contact support
+            </Link>
           </div>
         </aside>
       </section>

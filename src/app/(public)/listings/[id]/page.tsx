@@ -106,45 +106,42 @@ export default async function CarDetailPage({
           >
             <span aria-hidden>←</span> Back to fleet
           </Link>
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-            <span className="rounded-full bg-white px-3 py-1.5 ring-1 ring-slate-200">Managed fleet</span>
-            <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-emerald-800 ring-1 ring-emerald-100">{car.location_city}</span>
-          </div>
+          <p className="text-sm font-medium text-[#52635a]">{car.location_city}</p>
         </div>
 
-        <section className="mt-6 grid gap-4 lg:grid-cols-[2fr_1fr]">
-          <div className="relative aspect-[16/10] overflow-hidden rounded-3xl bg-slate-100 shadow-[0_24px_60px_-40px_rgba(15,23,42,0.55)] lg:aspect-auto lg:min-h-[520px]">
+        <section aria-label="Vehicle photos" className={extraImages.length > 0 ? 'mt-6 grid gap-4 lg:grid-cols-[2fr_1fr]' : 'mt-6'}>
+          <div className={`relative overflow-hidden rounded-2xl bg-[#e8eeea] ${extraImages.length > 0
+            ? 'aspect-[16/10] lg:aspect-auto lg:min-h-[480px]'
+            : 'aspect-[16/10] sm:aspect-[16/7] lg:max-h-[580px]'}`}>
             <Image
               src={heroImage}
-              alt={`${car.make} ${car.model}`}
+              alt={imageUrls.length > 0 ? `Photo of ${car.make} ${car.model}` : 'Representative vehicle image'}
               fill
               className="object-cover"
               priority
-              sizes="(max-width: 1024px) 100vw, 66vw"
+              sizes={extraImages.length > 0 ? '(max-width: 1024px) 100vw, 66vw' : '100vw'}
             />
-            <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-slate-950/30 to-transparent" aria-hidden="true" />
+            {imageUrls.length === 0 ? (
+              <span className="absolute bottom-4 left-4 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-[#173d2e] shadow-sm">
+                Representative image
+              </span>
+            ) : null}
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-            {extraImages.length > 0 ? (
-              extraImages.map((src: string, index: number) => (
-                <div key={src} className="relative min-h-[230px] overflow-hidden rounded-3xl bg-slate-100 shadow-[0_20px_45px_-38px_rgba(15,23,42,0.45)]">
+          {extraImages.length > 0 ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+              {extraImages.map((src, index) => (
+                <div key={src} className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-[#e8eeea] lg:aspect-auto lg:min-h-[230px]">
                   <Image
                     src={src}
-                    alt={`${car.make} ${car.model} view ${index + 2}`}
+                    alt={`Additional photo ${index + 2} of ${car.make} ${car.model}`}
                     fill
                     className="object-cover"
                     sizes="(max-width: 1024px) 50vw, 33vw"
                   />
                 </div>
-              ))
-            ) : (
-              <div className="flex min-h-[230px] flex-col justify-end rounded-3xl bg-emerald-950 p-7 text-white sm:col-span-2 lg:col-span-1 lg:min-h-[520px]">
-                <p className="text-xs font-semibold uppercase tracking-[0.17em] text-emerald-200">Ready when you are</p>
-                <h2 className="font-display mt-3 text-3xl font-medium leading-tight">Choose your dates and reserve with confidence.</h2>
-                <p className="mt-3 text-sm leading-6 text-emerald-50/75">Clear pricing, managed availability and local support throughout your rental.</p>
-              </div>
-            )}
-          </div>
+              ))}
+            </div>
+          ) : null}
         </section>
 
         <section className="mt-9 grid gap-8 lg:grid-cols-[1fr_420px] xl:gap-12">
@@ -169,13 +166,45 @@ export default async function CarDetailPage({
               </div>
             </div>
 
-            <div className="mt-10 border-t border-slate-200/80 pt-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700">About this car</p>
-              <h2 className="font-display mt-2 text-2xl font-medium text-slate-950">Vehicle details</h2>
-              <p className="mt-4 max-w-3xl text-[15px] leading-7 text-slate-600">
-                {car.description || `A reliable ${getCarTypeLabel(car.car_type).toLowerCase()} for getting around ${car.location_city} comfortably.`}
-              </p>
-            </div>
+            <section aria-labelledby="vehicle-overview-heading" className="mt-9 border-t border-[#dfe6e2] pt-8">
+              <h2 id="vehicle-overview-heading" className="font-display text-2xl font-medium tracking-[-0.02em] text-slate-950">
+                Vehicle overview
+              </h2>
+              <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-[#e5ebe6] py-5 sm:grid-cols-3">
+                <div>
+                  <dt className="text-xs font-medium text-[#52635a]">Model year</dt>
+                  <dd className="mt-1 text-sm font-semibold text-[#173d2e]">{car.year}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-medium text-[#52635a]">Vehicle type</dt>
+                  <dd className="mt-1 text-sm font-semibold text-[#173d2e]">{getCarTypeLabel(car.car_type)}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-medium text-[#52635a]">Collection city</dt>
+                  <dd className="mt-1 text-sm font-semibold text-[#173d2e]">{car.location_city}</dd>
+                </div>
+                {car.location_detail ? (
+                  <div className="col-span-2 sm:col-span-3">
+                    <dt className="text-xs font-medium text-[#52635a]">Collection area</dt>
+                    <dd className="mt-1 text-sm font-semibold text-[#173d2e]">{car.location_detail}</dd>
+                  </div>
+                ) : null}
+              </dl>
+              {car.description ? (
+                <p className="mt-6 max-w-3xl whitespace-pre-line text-[15px] leading-7 text-[#52635a]">
+                  {car.description}
+                </p>
+              ) : null}
+              <div className="mt-8 space-y-2">
+                <h3 className="text-base font-semibold text-slate-900">Questions before you book?</h3>
+                <p className="max-w-2xl text-sm leading-6 text-[#52635a]">
+                  For insurance, mileage, cancellation terms or collection arrangements, contact our team before paying.
+                </p>
+                <Link href="/support" className="inline-flex min-h-11 items-center text-sm font-semibold text-emerald-800 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
+                  Ask about this rental
+                </Link>
+              </div>
+            </section>
 
             <div className="mt-10 border-t border-slate-200/80 pt-8">
               <div className="flex items-end justify-between gap-4">
@@ -211,7 +240,7 @@ export default async function CarDetailPage({
                 initialStartDate={requestedStart}
                 initialEndDate={requestedEnd}
               />
-              <p className="mt-5 text-center text-xs leading-5 text-slate-400">Your booking is managed by Rental Car Connect. Support is available if plans change.</p>
+              <p className="mt-5 text-center text-xs leading-5 text-[#52635a]">Review your dates and total before continuing to PayPal.</p>
             </div>
           </aside>
         </section>
