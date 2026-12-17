@@ -61,6 +61,7 @@ export default async function DashboardPage() {
   const nextCarImage = nextCar
     ? carListingImageUrl({ image_urls: nextCar.image_urls, car_type: nextCar.car_type ?? 'other' })
     : null;
+  const hasActualNextCarPhoto = Boolean(nextCar?.image_urls?.some((url) => typeof url === 'string' && url.trim()));
 
   return (
     <div className="mx-auto max-w-7xl">
@@ -90,7 +91,7 @@ export default async function DashboardPage() {
               {nextCarImage ? (
                 <Image
                   src={nextCarImage}
-                  alt={nextCar?.make && nextCar?.model ? `${nextCar.make} ${nextCar.model}` : 'Your rental vehicle'}
+                  alt={hasActualNextCarPhoto && nextCar?.make && nextCar?.model ? `${nextCar.make} ${nextCar.model}` : 'Representative vehicle image'}
                   fill
                   priority
                   className="object-cover"
@@ -101,6 +102,11 @@ export default async function DashboardPage() {
                   Vehicle photo unavailable
                 </div>
               )}
+              {nextCarImage && !hasActualNextCarPhoto ? (
+                <span className="absolute bottom-4 left-4 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-[#173d2e] shadow-sm">
+                  Representative image
+                </span>
+              ) : null}
             </div>
             <div className="flex min-w-0 flex-col justify-between p-6 sm:p-8 lg:p-10">
               <div>
