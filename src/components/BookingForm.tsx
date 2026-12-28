@@ -234,7 +234,14 @@ export function BookingForm({
         </div>
       ) : null}
 
-      {error ? <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p> : null}
+      {error ? (
+        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-800">
+          <p>{error}</p>
+          <Link href="/support" className="mt-2 inline-flex min-h-10 items-center font-semibold underline underline-offset-2">
+            Contact support
+          </Link>
+        </div>
+      ) : null}
 
       {!isLoggedIn && paypalClientId ? (
         <div className="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4 text-center">
@@ -290,6 +297,9 @@ export function BookingForm({
                   throw new Error(data.error ?? 'Could not start checkout.');
                 }
                 return data.orderID;
+              } catch (e) {
+                setError(e instanceof Error ? e.message : 'Could not start checkout. Please try again.');
+                throw e;
               } finally {
                 setLoading(false);
               }
@@ -310,12 +320,15 @@ export function BookingForm({
                 const id = payload.bookingId;
                 router.push(id ? `/dashboard/bookings/confirmation/${id}` : '/dashboard/bookings');
                 router.refresh();
+              } catch (e) {
+                const message = e instanceof Error ? e.message : 'We could not finish verifying your booking.';
+                setError(`${message} If PayPal shows a charge, please contact support before trying to pay again.`);
               } finally {
                 setLoading(false);
               }
             }}
             onError={() => {
-              setError('PayPal encountered an error. Try again.');
+              setError((current) => current ?? 'PayPal could not complete checkout. Please try again, or contact support if you see a charge.');
               setLoading(false);
             }}
           />
